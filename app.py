@@ -412,4 +412,4 @@ def render_results(r: DetectionResult, name: str):
     t1, t2, t3 = st.columns(3)
     t1.image(r.original_rgb, caption="1 · Original Blood Smear Image", use_container_width=True)
     t2.image(r.gray, caption="2 · Grayscale Image", use_container_width=True)
-    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=
+    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=True)
