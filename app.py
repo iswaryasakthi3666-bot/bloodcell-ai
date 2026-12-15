@@ -1,19 +1,11 @@
-"""
-BloodCell AI - Intelligent Blood Cell Detection System
-Streamlit front-end. All image processing lives in processing.py (OpenCV).
-"""
-
 import io
-
+import streamlit as st
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
-import streamlit as st
 
 from processing import (
     ALLOWED_EXTENSIONS,
-    DetectionResult,
     ImageError,
     Settings,
     load_image,
@@ -21,20 +13,176 @@ from processing import (
     to_png_bytes,
 )
 
+# PAGE CONFIGURATION
 st.set_page_config(
-    page_title="BloodCell AI | Intelligent Blood Cell Detection",
+    page_title="BloodCell AI",
     page_icon="🩸",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="expanded"
 )
 
-NAVY = "#59171B"
-BLUE = "#7A2A30"
-CYAN = "#FED7B8"
-CYAN_SOFT = "#FFF1E5"
-INK = "#3A1013"
+# COLOUR PALETTE
+BURGUNDY = "#59171B"
+BURGUNDY_LIGHT = "#7A2A30"
+PEACH = "#FED7B8"
+PEACH_LIGHT = "#FFF1E5"
+WHITE = "#FFFFFF"
+TEXT = "#3A1013"
 MUTED = "#8A5A5C"
 
+# POPPINS + CUSTOM DESIGN
+st.markdown(f"""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {{
+    font-family: 'Poppins', sans-serif !important;
+}}
+
+.stApp {{
+    background: {PEACH_LIGHT};
+}}
+
+.block-container {{
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}}
+
+h1, h2, h3, h4, p, label {{
+    font-family: 'Poppins', sans-serif !important;
+}}
+
+h1, h2, h3 {{
+    color: {BURGUNDY};
+}}
+
+section[data-testid="stSidebar"] {{
+    background: {PEACH};
+}}
+
+.hero {{
+    background: linear-gradient(130deg, {BURGUNDY}, {BURGUNDY_LIGHT});
+    padding: 3rem 2rem;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 25px;
+}}
+
+.hero h1 {{
+    color: white !important;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 800;
+}}
+
+.hero h3 {{
+    color: {PEACH} !important;
+    font-weight: 600;
+}}
+
+.hero p {{
+    color: #FFE9D9;
+    line-height: 1.8;
+}}
+
+.card {{
+    background: white;
+    padding: 22px;
+    border: 1px solid #F0D3C0;
+    border-radius: 17px;
+    min-height: 145px;
+    box-shadow: 0 5px 18px rgba(89,23,27,.06);
+}}
+
+.card h4 {{
+    color: {BURGUNDY};
+}}
+
+.card p {{
+    color: {MUTED};
+    font-size: 14px;
+}}
+
+.metric {{
+    background: {BURGUNDY};
+    padding: 18px;
+    border-radius: 15px;
+    color: white;
+    min-height: 100px;
+}}
+
+.metric small {{
+    color: {PEACH};
+}}
+
+.metric h2 {{
+    color: white !important;
+    margin: 5px 0;
+}}
+
+.section-title {{
+    font-size: 25px;
+    font-weight: 700;
+    color: {BURGUNDY};
+    margin-top: 30px;
+    margin-bottom: 12px;
+}}
+
+.notice {{
+    background: {PEACH};
+    padding: 18px;
+    border-radius: 12px;
+    color: {BURGUNDY};
+}}
+
+.stButton > button,
+.stDownloadButton > button {{
+    background: {BURGUNDY};
+    color: white;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    min-height: 43px;
+}}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {{
+    background: {BURGUNDY_LIGHT};
+    color: white;
+    border: 1px solid {PEACH};
+}}
+
+[data-testid="stFileUploader"] {{
+    background: white;
+    border: 1px dashed {BURGUNDY};
+    border-radius: 14px;
+    padding: 12px;
+}}
+
+.stTabs [data-baseweb="tab"] {{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}}
+
+.footer {{
+    background: {BURGUNDY};
+    color: white;
+    text-align: center;
+    padding: 25px;
+    border-radius: 16px;
+    margin-top: 40px;
+}}
+
+.footer p {{
+    color: {PEACH};
+    font-size: 12px;
+}}
+</style>
+""", unsafe_allow_html=True)
+
+
+# DEFAULT SETTINGS
 DEFAULTS = {
     "min_area": 150,
     "max_area": 20000,
@@ -45,424 +193,520 @@ DEFAULTS = {
     "box_thickness": 2,
 }
 
-# --------------------------------------------------------------------------- #
-# Styling
-# --------------------------------------------------------------------------- #
-CSS = f"""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
-html, body, [class*="css"] {{ font-family: 'Poppins', sans-serif; color: {INK}; }}
-h1, h2, h3, .hero h1, .section-title {{ font-family: 'Playfair Display', serif !important; }}
-.block-container {{ padding-top: 1.2rem; padding-bottom: 3rem; max-width: 1200px; }}
-footer {{ visibility: hidden; }}
-header[data-testid="stHeader"] {{ background: transparent; }}
-section[data-testid="stSidebar"] * {{ color: {NAVY}; }}
+for key, value in DEFAULTS.items():
+    st.session_state.setdefault(key, value)
 
-@keyframes fadeUp {{ from {{opacity:0; transform: translateY(12px);}} to {{opacity:1; transform: none;}} }}
-@keyframes pulse {{ 0%,100% {{ box-shadow: 0 0 0 0 rgba(254,215,184,.55);}} 50% {{ box-shadow: 0 0 0 10px rgba(254,215,184,0);}} }}
-
-.hero {{
-  background: linear-gradient(135deg, {NAVY} 0%, {BLUE} 60%, #A04650 100%);
-  border-radius: 24px; padding: 3rem 2.2rem; color: #fff; position: relative; overflow: hidden;
-  animation: fadeUp .6s ease both;
-}}
-.hero:after {{
-  content:""; position:absolute; right:-80px; top:-80px; width:320px; height:320px; border-radius:50%;
-  background: radial-gradient(circle, rgba(254,215,184,.35), rgba(254,215,184,0) 70%);
-}}
-.hero .badge {{
-  display:inline-flex; align-items:center; gap:.5rem; background: rgba(254,215,184,.15);
-  border:1px solid rgba(254,215,184,.4); color:{CYAN}; padding:.3rem .8rem; border-radius:999px;
-  font-size:.78rem; font-weight:600; letter-spacing:.06em;
-}}
-.hero h1 {{ font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing:.04em; margin:.9rem 0 .3rem; color:#fff; }}
-.hero h1 span {{ color:{CYAN}; }}
-.hero .tag {{ font-size: clamp(1rem, 2.4vw, 1.3rem); color:{CYAN}; font-weight:600; margin-bottom:1rem; }}
-.hero p {{ max-width: 680px; color:#F6DCC6; line-height:1.65; font-size:1.02rem; position:relative; z-index:1; }}
-
-.card {{
-  background:#fff; border:1px solid #F0DCCB; border-radius:18px; padding:1.3rem 1.3rem;
-  box-shadow: 0 6px 22px rgba(89,23,27,.06); height:100%;
-  transition: transform .25s ease, box-shadow .25s ease; animation: fadeUp .6s ease both;
-}}
-.card:hover {{ transform: translateY(-4px); box-shadow: 0 12px 30px rgba(89,23,27,.12); }}
-.card h4 {{ margin:.6rem 0 .35rem; color:{NAVY}; font-size:1.05rem; font-weight:700; }}
-.card p {{ margin:0; color:{MUTED}; font-size:.93rem; line-height:1.55; }}
-.icon {{
-  width:44px; height:44px; border-radius:12px; background:{CYAN_SOFT}; display:flex;
-  align-items:center; justify-content:center;
-}}
-.icon svg {{ width:24px; height:24px; stroke:{NAVY}; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }}
-
-.section-title {{ font-size:1.6rem; font-weight:800; color:{NAVY}; margin:2.2rem 0 .3rem; }}
-.section-sub {{ color:{MUTED}; margin-bottom:1.1rem; }}
-
-.flow {{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:stretch; }}
-.step {{
-  flex:1 1 130px; background:#fff; border:1px solid #EBCDB5; border-radius:14px; padding:.9rem .8rem;
-  text-align:center; position:relative; transition: transform .2s ease, border-color .2s ease;
-}}
-.step:hover {{ transform: translateY(-3px); border-color:{CYAN}; }}
-.step .n {{
-  width:28px; height:28px; border-radius:50%; background:{NAVY}; color:#fff; font-weight:700; font-size:.82rem;
-  display:inline-flex; align-items:center; justify-content:center; margin-bottom:.4rem;
-}}
-.step .t {{ font-weight:600; font-size:.88rem; color:{NAVY}; }}
-.step:not(:last-child):after {{ content:"→"; position:absolute; right:-.62rem; top:50%; transform:translateY(-50%); color:#B8706F; font-weight:700; }}
-@media (max-width: 700px) {{ .step:not(:last-child):after {{ content:"↓"; right:50%; top:auto; bottom:-.95rem; transform:translateX(50%); }} .step {{ flex-basis:100%; }} }}
-
-.chip {{
-  display:inline-block; background:{CYAN_SOFT}; color:{NAVY}; border:1px solid #F3C9A6;
-  padding:.45rem .9rem; border-radius:999px; font-weight:600; font-size:.9rem; margin:.25rem .25rem .25rem 0;
-}}
-
-.metric {{
-  background: linear-gradient(135deg, {NAVY}, {BLUE}); color:#fff; border-radius:18px; padding:1.1rem 1.2rem;
-}}
-.metric .lbl {{ font-size:.78rem; color:{CYAN}; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }}
-.metric .val {{ font-size:2rem; font-weight:800; line-height:1.2; }}
-.metric .sub {{ font-size:.8rem; color:#EBC9B0; }}
-.status-ok {{ display:inline-flex; align-items:center; gap:.45rem; }}
-.dot {{ width:10px; height:10px; border-radius:50%; background:#3DDC97; animation:pulse 1.8s infinite; display:inline-block; }}
-
-.notice {{
-  background:#FFF8E6; border:1px solid #F5DFA2; border-radius:14px; padding:.9rem 1.1rem;
-  color:#6B5310; font-size:.9rem; line-height:1.55;
-}}
-.footer {{
-  margin-top:3rem; background:{NAVY}; color:#F6DCC6; border-radius:20px; padding:1.8rem 1.6rem; text-align:center;
-}}
-.footer b {{ color:#fff; font-size:1.05rem; }}
-.footer .q {{ color:{CYAN}; font-style:italic; margin:.3rem 0 1rem; }}
-.footer .disc {{ font-size:.82rem; color:#E3B999; max-width:760px; margin:0 auto; line-height:1.6; }}
-
-section[data-testid="stSidebar"] {{ background:#FBE3CF; border-right:1px solid #F0C9A8; }}
-.stButton>button, .stDownloadButton>button {{
-  border-radius:12px; font-weight:600; padding:.55rem 1.2rem; border:1px solid {NAVY};
-  transition: all .2s ease;
-}}
-.stButton>button[kind="primary"], .stDownloadButton>button[kind="primary"] {{ background:{NAVY}; color:#fff; }}
-.stButton>button:hover, .stDownloadButton>button:hover {{ transform: translateY(-1px); box-shadow:0 6px 16px rgba(89,23,27,.18); }}
-.stTabs [data-baseweb="tab-list"] {{ gap:.25rem; flex-wrap:wrap; }}
-.stTabs [data-baseweb="tab"] {{ border-radius:10px 10px 0 0; font-weight:600; padding:.55rem 1rem; }}
-</style>
-"""
-
-ICONS = {
-    "drop": '<svg viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/></svg>',
-    "scope": '<svg viewBox="0 0 24 24"><path d="M9 3l4 2-3 6-4-2z"/><path d="M11 9a5 5 0 0 1 6 7"/><path d="M5 21h13"/><path d="M8 17h5"/></svg>',
-    "layers": '<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
-    "chart": '<svg viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>',
-    "pulse": '<svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
-    "shield": '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
-    "upload": '<svg viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7 9l5-5 5 5"/><path d="M4 19h16"/></svg>',
-    "cpu": '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
-}
+st.session_state.setdefault("page", "Home")
+st.session_state.setdefault("result", None)
+st.session_state.setdefault("result_file", None)
 
 
-def card(icon: str, title: str, body: str) -> str:
-    return f'<div class="card"><div class="icon">{ICONS[icon]}</div><h4>{title}</h4><p>{body}</p></div>'
+# NAVIGATION
+PAGES = [
+    "Home",
+    "Analyze",
+    "About Project",
+    "Methodology",
+    "Technology & Future Scope"
+]
 
-
-# --------------------------------------------------------------------------- #
-# State helpers
-# --------------------------------------------------------------------------- #
-def init_state():
-    for k, v in DEFAULTS.items():
-        st.session_state.setdefault(k, v)
-    st.session_state.setdefault("uploader_key", 0)
-    st.session_state.setdefault("page", "🏠 Home")
-
-
-def reset_settings():
-    for k, v in DEFAULTS.items():
-        st.session_state[k] = v
-
-
-PAGES = ["🏠 Home", "🔬 Analyze", "📘 About", "🧭 Methodology", "🧰 Tech & Future"]
-
-
-def go_to(page: str):
-    st.session_state["page"] = page
-
-
-def clear_image():
-    st.session_state["uploader_key"] += 1
-
-
-def current_settings() -> Settings:
-    ss = st.session_state
-    return Settings(
-        min_area=ss["min_area"],
-        max_area=ss["max_area"],
-        blur_kernel=ss["blur_kernel"],
-        morph_kernel=ss["morph_kernel"],
-        morph_iterations=ss["morph_iterations"],
-        auto_polarity=ss["auto_polarity"],
-        box_thickness=ss["box_thickness"],
-    )
-
-
-# --------------------------------------------------------------------------- #
-# Matplotlib figures
-# --------------------------------------------------------------------------- #
-def pipeline_figure(r: DetectionResult) -> bytes:
-    """Five-panel summary figure (PNG bytes) rendered with Matplotlib."""
-    fig, axes = plt.subplots(1, 5, figsize=(20, 4.4))
-    panels = [
-        ("Original", r.original_rgb, None),
-        ("Grayscale", r.gray, "gray"),
-        ("Noise-Reduced", r.blurred, "gray"),
-        ("Segmented Binary", r.binary_clean, "gray"),
-        (f"Detected Objects: {r.count}", r.annotated_rgb, None),
-    ]
-    for ax, (title, img, cmap) in zip(axes, panels):
-        ax.imshow(img, cmap=cmap)
-        ax.set_title(title, fontsize=13, color=NAVY, fontweight="bold")
-        ax.axis("off")
-    fig.suptitle("BloodCell AI - Image Processing Pipeline (educational use only)", color=NAVY, fontsize=14)
-    fig.tight_layout()
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
-    plt.close(fig)
-    return buf.getvalue()
-
-
-def area_histogram(r: DetectionResult):
-    fig, ax = plt.subplots(figsize=(6, 3.2))
-    ax.hist(r.areas, bins=min(20, max(5, len(r.areas) // 2)), color="#7A2A30", edgecolor="white")
-    ax.set_xlabel("Object area (pixels)")
-    ax.set_ylabel("Number of objects")
-    ax.set_title("Detected object area distribution", color=NAVY, fontsize=11, fontweight="bold")
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    fig.tight_layout()
-    return fig
-
-
-# --------------------------------------------------------------------------- #
-# Cached processing (real OpenCV run, cached by input + settings)
-# --------------------------------------------------------------------------- #
-@st.cache_data(show_spinner=False, max_entries=8)
-def cached_pipeline(rgb_bytes: bytes, shape: tuple, settings_tuple: tuple) -> DetectionResult:
-    rgb = np.frombuffer(rgb_bytes, dtype=np.uint8).reshape(shape)
-    return run_pipeline(rgb, Settings(*settings_tuple))
-
-
-# --------------------------------------------------------------------------- #
-# Sidebar
-# --------------------------------------------------------------------------- #
-def sidebar():
-    with st.sidebar:
-        st.markdown(f"### ⚙️ Detection Settings")
-        st.caption("Adjust values - results update automatically when an image is loaded.")
-
-        st.markdown("**Object size filter**")
-        st.number_input("Minimum object area (px)", 0, 1_000_000, key="min_area", step=25,
-                        help="Contours smaller than this are ignored as noise or debris.")
-        st.number_input("Maximum object area (px)", 1, 5_000_000, key="max_area", step=500,
-                        help="Contours larger than this (e.g. big clumps) are ignored.")
-
-        st.markdown("**Image processing controls**")
-        st.slider("Gaussian blur kernel", 1, 15, key="blur_kernel", step=2,
-                  help="Larger kernel = stronger smoothing (must be odd).")
-        st.slider("Morphological kernel", 1, 15, key="morph_kernel", step=2,
-                  help="Structuring element size for opening.")
-        st.slider("Opening iterations", 1, 6, key="morph_iterations")
-        st.slider("Bounding box thickness", 1, 6, key="box_thickness")
-        st.toggle("Auto-correct mask polarity", key="auto_polarity",
-                  help="Inverts the Otsu mask if the background was selected instead of the cells.")
-
-        if st.session_state["min_area"] >= st.session_state["max_area"]:
-            st.warning("Minimum area must be smaller than maximum area.")
-
-        st.button("↺ Reset settings", on_click=reset_settings, use_container_width=True)
-        st.divider()
-        st.caption("Educational demonstration only. Not for diagnosis.")
-
-
-# --------------------------------------------------------------------------- #
-# Pages / tabs
-# --------------------------------------------------------------------------- #
-def page_home():
+with st.sidebar:
     st.markdown(
-        """
-<div class="hero">
-<span class="badge">BIOMEDICAL ENGINEERING PROJECT</span>
-<h1>BLOODCELL <span>AI</span></h1>
-<div class="tag">Intelligent Blood Cell Detection &amp; Digital Image Analysis.</div>
-<p>BloodCell AI is an educational biomedical image-processing platform designed to analyze microscopic blood smear images using computer vision techniques.</p>
-</div>
-""",
-        unsafe_allow_html=True,
+        f"<h2 style='color:{BURGUNDY}'>🩸 BloodCell AI</h2>",
+        unsafe_allow_html=True
     )
-    st.write("")
-    c1, c2, _ = st.columns([1, 1, 2])
-    c1.button("Get Started", type="primary", on_click=go_to, args=("🔬 Analyze",), use_container_width=True)
-    c2.button("Upload Image", on_click=go_to, args=("🔬 Analyze",), use_container_width=True)
+    st.caption("Biomedical Engineering Project")
+    st.divider()
 
-    st.markdown('<div class="section-title">Project Overview</div>'
-                '<div class="section-sub">A hands-on demonstration of classical digital image processing in microscopy.</div>',
-                unsafe_allow_html=True)
-    a, b, c = st.columns(3)
-    a.markdown(card("scope", "Microscopic Image Input",
-                    "Upload a blood smear micrograph and inspect its properties such as resolution and colour content."), unsafe_allow_html=True)
-    b.markdown(card("layers", "Real OpenCV Processing",
-                    "Every result comes from genuine grayscale, blur, Otsu, morphology and contour operations on your image."), unsafe_allow_html=True)
-    c.markdown(card("chart", "Transparent Results",
-                    "View every intermediate stage and an approximate count of detected cell-like objects."), unsafe_allow_html=True)
+    st.radio("Navigation", PAGES, key="page")
 
-    st.markdown('<div class="section-title">How It Works</div>', unsafe_allow_html=True)
-    d, e, f = st.columns(3)
-    d.markdown(card("upload", "1 · Upload", "Choose a JPG, JPEG or PNG blood smear image. Preview it and check its dimensions."), unsafe_allow_html=True)
-    e.markdown(card("cpu", "2 · Process", "The app converts, smooths, segments and cleans the image, then finds object contours."), unsafe_allow_html=True)
-    f.markdown(card("drop", "3 · Review", "Green bounding boxes mark detected objects. Tune the area thresholds and rerun instantly."), unsafe_allow_html=True)
+    st.divider()
+    st.markdown("### ⚙️ Detection Settings")
 
-    st.markdown('<div class="section-title">Technology Used</div>', unsafe_allow_html=True)
-    st.markdown("".join(f'<span class="chip">{t}</span>' for t in
-                        ["Python", "OpenCV", "NumPy", "Streamlit", "Matplotlib", "Pillow"]),
-                unsafe_allow_html=True)
+    st.number_input(
+        "Minimum object area",
+        min_value=0,
+        max_value=1000000,
+        step=25,
+        key="min_area"
+    )
+
+    st.number_input(
+        "Maximum object area",
+        min_value=1,
+        max_value=5000000,
+        step=500,
+        key="max_area"
+    )
+
+    st.slider(
+        "Gaussian blur kernel",
+        1, 15, step=2,
+        key="blur_kernel"
+    )
+
+    st.slider(
+        "Morphological kernel",
+        1, 15, step=2,
+        key="morph_kernel"
+    )
+
+    st.slider(
+        "Morphological iterations",
+        1, 6,
+        key="morph_iterations"
+    )
+
+    st.slider(
+        "Bounding box thickness",
+        1, 6,
+        key="box_thickness"
+    )
+
+    st.toggle(
+        "Auto-correct mask polarity",
+        key="auto_polarity"
+    )
+
+    if st.button("Reset Settings", use_container_width=True):
+        for key, value in DEFAULTS.items():
+            st.session_state[key] = value
+        st.rerun()
+
+    st.divider()
+    st.caption("Educational use only. Not for medical diagnosis.")
 
 
-def page_analyze():
-    st.markdown('<div class="section-title" style="margin-top:.5rem">Image Upload &amp; Analysis</div>'
-                '<div class="section-sub">Upload a microscopic blood smear image. Use the sidebar to tune detection.</div>',
-                unsafe_allow_html=True)
+# SETTINGS OBJECT
+def get_settings():
+    return Settings(
+        min_area=st.session_state.min_area,
+        max_area=st.session_state.max_area,
+        blur_kernel=st.session_state.blur_kernel,
+        morph_kernel=st.session_state.morph_kernel,
+        morph_iterations=st.session_state.morph_iterations,
+        auto_polarity=st.session_state.auto_polarity,
+        box_thickness=st.session_state.box_thickness
+    )
+
+
+# HOMEPAGE
+def home_page():
+
+    st.markdown("""
+    <div class="hero">
+        <h1>BLOODCELL AI 🩸</h1>
+        <h3>Intelligent Blood Cell Detection & Digital Image Analysis</h3>
+        <p>
+        An educational biomedical image-processing platform
+        designed to analyze microscopic blood smear images
+        using Python, OpenCV and computer vision techniques.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.button("🔬 Get Started", type="primary"):
+        st.session_state.page = "Analyze"
+        st.rerun()
+
+    st.markdown(
+        '<div class="section-title">Project Overview</div>',
+        unsafe_allow_html=True
+    )
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.markdown("""
+        <div class="card">
+        <h4>🔬 Image Upload</h4>
+        <p>Upload and preview microscopic blood smear images.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c2:
+        st.markdown("""
+        <div class="card">
+        <h4>⚙️ Image Processing</h4>
+        <p>Apply grayscale conversion, Gaussian blur, Otsu thresholding and morphology.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c3:
+        st.markdown("""
+        <div class="card">
+        <h4>📊 Detection Results</h4>
+        <p>Visualize detected objects with green bounding boxes and estimated counts.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown(
+        '<div class="section-title">How It Works</div>',
+        unsafe_allow_html=True
+    )
+
+    steps = [
+        "Upload Image",
+        "Preprocessing",
+        "Grayscale",
+        "Gaussian Blur",
+        "Otsu Threshold",
+        "Morphology",
+        "Contour Detection",
+        "Object Counting"
+    ]
+
+    cols = st.columns(4)
+
+    for i, step in enumerate(steps):
+        with cols[i % 4]:
+            st.markdown(
+                f'<div class="card"><h4>{i+1}. {step}</h4></div>',
+                unsafe_allow_html=True
+            )
+
+    st.markdown(
+        '<div class="section-title">Technology Used</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Python  |  OpenCV  |  NumPy  |  Streamlit  |  Matplotlib  |  Pillow"
+    )
+
+
+# IMAGE PROCESSING
+def analyze_page():
+
+    st.markdown(
+        '<div class="section-title">Microscopic Image Analysis</div>',
+        unsafe_allow_html=True
+    )
 
     uploaded = st.file_uploader(
-        "Upload blood smear image (JPG, JPEG, PNG)",
-        type=list(ALLOWED_EXTENSIONS),
-        key=f"uploader_{st.session_state['uploader_key']}",
+        "Upload Blood Smear Image",
+        type=sorted(ALLOWED_EXTENSIONS),
+        key="blood_upload"
     )
 
     if uploaded is None:
-        st.markdown('<div class="notice">No image uploaded yet. Upload an image to begin. '
-                    'Best results come from clear smears where cells are darker than the background.</div>',
-                    unsafe_allow_html=True)
+        st.info("Upload a JPG, JPEG or PNG image to begin.")
+        st.session_state.result = None
+        st.session_state.result_file = None
         return
 
-    # ---- validation -------------------------------------------------------
     try:
         rgb = load_image(uploaded.getvalue(), uploaded.name)
-    except ImageError as exc:
-        st.error(f"❌ {exc}")
-        st.button("Remove file", on_click=clear_image)
+
+    except ImageError as error:
+        st.error(str(error))
         return
 
-    h, w = rgb.shape[:2]
+    height, width = rgb.shape[:2]
 
-    st.markdown("#### Original image preview")
-    p1, p2 = st.columns([3, 1])
-    with p1:
-        st.image(rgb, use_container_width=True, caption=uploaded.name)
-    with p2:
-        st.markdown(f'<div class="metric"><div class="lbl">Image dimensions</div>'
-                    f'<div class="val">{w} × {h}</div><div class="sub">width × height (pixels)</div></div>',
-                    unsafe_allow_html=True)
-        st.write("")
-        st.button("🗑 Remove / replace image", on_click=clear_image, use_container_width=True)
+    a, b = st.columns([3, 1])
 
-    s = current_settings()
-    if s.min_area >= s.max_area:
-        st.error("Minimum object area must be smaller than maximum object area. Adjust the sidebar settings.")
+    with a:
+        st.image(
+            rgb,
+            caption="Original Blood Smear Image",
+            use_container_width=True
+        )
+
+    with b:
+        st.markdown(
+            f"""
+            <div class="metric">
+            <small>IMAGE DIMENSIONS</small>
+            <h2>{width} × {height}</h2>
+            <small>Width × Height in pixels</small>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    current_file = uploaded.name + str(uploaded.size)
+
+    if st.session_state.result_file != current_file:
+        st.session_state.result = None
+        st.session_state.result_file = current_file
+
+    if st.session_state.min_area >= st.session_state.max_area:
+        st.error("Minimum area must be smaller than maximum area.")
         return
 
-    run = st.button("▶ Process image", type="primary")
-    # Processing is deterministic and cached, so it re-runs whenever settings change
-    # after the first press.
-    key = f"processed_{uploaded.file_id}" if hasattr(uploaded, "file_id") else f"processed_{uploaded.name}_{uploaded.size}"
-    if run:
-        st.session_state[key] = True
-    if not st.session_state.get(key):
-        st.info("Press **Process image** to run the pipeline.")
+    if st.button("▶ PROCESS IMAGE", type="primary"):
+        try:
+            with st.spinner("Processing image using OpenCV..."):
+                result = run_pipeline(rgb, get_settings())
+                st.session_state.result = result
+                st.session_state.result_file = current_file
+
+        except Exception as error:
+            st.error(f"Processing failed: {error}")
+            return
+
+    result = st.session_state.result
+
+    if result is None:
+        st.info("Click Process Image to start detection.")
         return
 
-    with st.spinner("Running OpenCV pipeline..."):
-        settings_tuple = (s.min_area, s.max_area, s.blur_kernel, s.morph_kernel,
-                          s.morph_iterations, s.auto_polarity, s.box_thickness)
-        result = cached_pipeline(np.ascontiguousarray(rgb).tobytes(), rgb.shape, settings_tuple)
-
-    render_results(result, uploaded.name)
+    show_results(result)
 
 
-def render_results(r: DetectionResult, name: str):
-    st.markdown('<div class="section-title">Detection Results Dashboard</div>', unsafe_allow_html=True)
+# RESULTS DASHBOARD
+def show_results(r):
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.markdown(f'<div class="metric"><div class="lbl">Estimated objects</div><div class="val">{r.count}</div>'
-                f'<div class="sub">cell-like objects (approx.)</div></div>', unsafe_allow_html=True)
-    m2.markdown(f'<div class="metric"><div class="lbl">Original size</div>'
-                f'<div class="val">{r.original_size[0]}×{r.original_size[1]}</div><div class="sub">pixels</div></div>',
-                unsafe_allow_html=True)
-    m3.markdown(f'<div class="metric"><div class="lbl">Otsu threshold</div><div class="val">{r.otsu_threshold:.0f}</div>'
-                f'<div class="sub">{r.contours_found} contours before filtering</div></div>', unsafe_allow_html=True)
-    m4.markdown('<div class="metric"><div class="lbl">Status</div>'
-                '<div class="val status-ok" style="font-size:1.25rem;margin-top:.5rem"><span class="dot"></span>Complete</div>'
-                '<div class="sub">processing finished</div></div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Detection Results Dashboard</div>',
+        unsafe_allow_html=True
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    with c1:
+        st.markdown(
+            f'<div class="metric"><small>ESTIMATED OBJECTS</small><h2>{r.count}</h2><small>Approximate</small></div>',
+            unsafe_allow_html=True
+        )
+
+    with c2:
+        st.markdown(
+            f'<div class="metric"><small>IMAGE SIZE</small><h2>{r.original_size[0]} × {r.original_size[1]}</h2><small>Pixels</small></div>',
+            unsafe_allow_html=True
+        )
+
+    with c3:
+        st.markdown(
+            f'<div class="metric"><small>OTSU THRESHOLD</small><h2>{r.otsu_threshold:.0f}</h2><small>Intensity value</small></div>',
+            unsafe_allow_html=True
+        )
+
+    with c4:
+        st.markdown(
+            '<div class="metric"><small>STATUS</small><h2>Complete</h2><small>Processing finished</small></div>',
+            unsafe_allow_html=True
+        )
 
     if r.processed_size != r.original_size:
-        st.caption(f"Large image downscaled to {r.processed_size[0]}×{r.processed_size[1]} for processing; "
-                   f"area thresholds apply to the processed size.")
-    if r.polarity_inverted:
-        st.caption("Mask polarity was auto-corrected (background was selected by Otsu, so the mask was inverted).")
-    if r.count == 0:
-        st.warning("No objects matched the current area range. Try lowering the minimum area or raising the maximum area.")
+        st.caption(
+            f"Image resized for processing: {r.processed_size[0]} × {r.processed_size[1]} pixels."
+        )
 
-    st.write("")
+    if r.count == 0:
+        st.warning("No objects detected within the selected area limits. Try adjusting the settings.")
+
+    st.markdown("### Image Processing Stages")
+
     t1, t2, t3 = st.columns(3)
-    t1.image(r.original_rgb, caption="1 · Original Blood Smear Image", use_container_width=True)
-    t2.image(r.gray, caption="2 · Grayscale Image", use_container_width=True)
-    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=True)st.markdown("### Image Processing Stages")
+
+    t1.image(r.original_rgb, caption="1. Original Image", use_container_width=True)
+    t2.image(r.gray, caption="2. Grayscale Image", use_container_width=True)
+    t3.image(r.blurred, caption="3. Gaussian Blur", use_container_width=True)
 
     t4, t5 = st.columns(2)
 
     t4.image(
         r.binary_clean,
-        caption="4 · Segmented Binary Image",
+        caption="4. Segmented Binary Image",
         use_container_width=True
     )
 
     t5.image(
         r.annotated_rgb,
-        caption="5 · Final Detection Image",
+        caption="5. Final Detection Image",
         use_container_width=True
     )
 
-    st.markdown("### Processing Summary")
+    st.markdown("### Detection Summary")
 
-    st.write(f"Estimated detected objects: {r.count}")
-    st.write(f"Contours detected before filtering: {r.contours_found}")
-    st.write(f"Otsu threshold: {r.otsu_threshold:.2f}")
+    st.write(f"Total detected contours before filtering: {r.contours_found}")
+    st.write(f"Estimated objects after area filtering: {r.count}")
+    st.write(f"Objects detected are approximate image-based objects.")
 
-    st.markdown("### Pipeline Visualization")
+    # PIPELINE CHART
+    fig, axes = plt.subplots(1, 5, figsize=(18, 4))
 
-    figure_bytes = pipeline_figure(r)
+    images = [
+        (r.original_rgb, "Original", None),
+        (r.gray, "Grayscale", "gray"),
+        (r.blurred, "Blurred", "gray"),
+        (r.binary_clean, "Segmented", "gray"),
+        (r.annotated_rgb, "Detection", None)
+    ]
 
-    st.image(
-        figure_bytes,
-        caption="Complete Image Processing Pipeline",
-        use_container_width=True
-    )
+    for ax, (img, title, cmap) in zip(axes, images):
+        ax.imshow(img, cmap=cmap)
+        ax.set_title(title)
+        ax.axis("off")
+
+    fig.tight_layout()
+
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", dpi=130, bbox_inches="tight")
+    plt.close(fig)
+
+    pipeline_bytes = buffer.getvalue()
+
+    st.markdown("### Complete Processing Pipeline")
+    st.image(pipeline_bytes, use_container_width=True)
 
     st.download_button(
-        label="Download Detection Image",
+        "⬇ Download Detection Image",
         data=to_png_bytes(r.annotated_rgb),
-        file_name="bloodcell_detection.png",
-        mime="image/png",
-        type="primary"
-    )
-
-    st.download_button(
-        label="Download Pipeline Report",
-        data=figure_bytes,
-        file_name="bloodcell_pipeline.png",
+        file_name="BloodCell_AI_Detection.png",
         mime="image/png"
     )
 
-    st.success("Image processing completed successfully.")
-
-    st.info(
-        "Detected objects are approximate image-based objects, "
-        "not medically classified blood cells."
+    st.download_button(
+        "⬇ Download Pipeline Image",
+        data=pipeline_bytes,
+        file_name="BloodCell_AI_Pipeline.png",
+        mime="image/png"
     )
-    
+
+    st.warning(
+        "Green boxes indicate detected image objects, not medically "
+        "classified blood cells. Counts are approximate and not clinically validated."
+    )
+
+
+# ABOUT PROJECT
+def about_page():
+
+    st.markdown(
+        '<div class="section-title">About BloodCell AI</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("""
+    BloodCell AI is a biomedical engineering educational project
+    that demonstrates digital image processing techniques for
+    microscopic blood smear image analysis.
+
+    The system uses Python and OpenCV to preprocess images,
+    perform segmentation, identify contours and estimate
+    the number of visible image objects.
+    """)
+
+    st.markdown("### Project Objectives")
+
+    objectives = [
+        "Develop a basic blood image-processing application.",
+        "Apply computer vision techniques.",
+        "Perform image segmentation.",
+        "Detect visible image objects.",
+        "Estimate object count.",
+        "Visualize processing results."
+    ]
+
+    for item in objectives:
+        st.markdown(f"- {item}")
+
+
+# METHODOLOGY
+def methodology_page():
+
+    st.markdown(
+        '<div class="section-title">Project Methodology</div>',
+        unsafe_allow_html=True
+    )
+
+    stages = [
+        "Input Blood Smear Image",
+        "Preprocessing",
+        "RGB to Grayscale Conversion",
+        "Gaussian Blur",
+        "Otsu Thresholding",
+        "Morphological Opening",
+        "Contour Detection",
+        "Area-Based Filtering",
+        "Object Counting",
+        "Final Detection Output"
+    ]
+
+    for i, stage in enumerate(stages, 1):
+        st.markdown(
+            f"""
+            <div class="card" style="margin-bottom:10px;min-height:60px">
+            <h4>{i}. {stage}</h4>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+
+# TECHNOLOGY AND FUTURE SCOPE
+def technology_page():
+
+    st.markdown(
+        '<div class="section-title">Technology Stack</div>',
+        unsafe_allow_html=True
+    )
+
+    technologies = {
+        "Python": "Primary programming language.",
+        "OpenCV": "Image processing and contour detection.",
+        "NumPy": "Numerical and array operations.",
+        "Streamlit": "Interactive web application interface.",
+        "Matplotlib": "Image and graph visualization.",
+        "Pillow": "Image handling support."
+    }
+
+    for name, description in technologies.items():
+        st.markdown(f"**{name}** — {description}")
+
+    st.markdown(
+        '<div class="section-title">Future Scope</div>',
+        unsafe_allow_html=True
+    )
+
+    future = [
+        "Red blood cell classification.",
+        "White blood cell classification.",
+        "Platelet identification.",
+        "Machine learning-based cell classification.",
+        "Improved overlapping cell detection.",
+        "Advanced microscopic image analysis."
+    ]
+
+    for item in future:
+        st.markdown(f"- {item}")
+
+
+# MAIN APPLICATION
+def main():
+
+    page = st.session_state.page
+
+    if page == "Home":
+        home_page()
+
+    elif page == "Analyze":
+        analyze_page()
+
+    elif page == "About Project":
+        about_page()
+
+    elif page == "Methodology":
+        methodology_page()
+
+    elif page == "Technology & Future Scope":
+        technology_page()
+
+    st.markdown("""
+    <div class="footer">
+        <h3 style="color:white">BloodCell AI | Biomedical Engineering Project</h3>
+        <p>An Educational Digital Image Processing Application.</p>
+        <p>
+        Disclaimer: This application is developed for educational and
+        research demonstration purposes only. Detected object counts
+        are approximate and are not clinically validated. This system
+        must not be used for medical diagnosis or treatment decisions.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+main()
