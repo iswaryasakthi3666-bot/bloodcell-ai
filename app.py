@@ -10,7 +10,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import streamlit as st
-from PIL import Image
 
 from processing import (
     ALLOWED_EXTENSIONS,
@@ -19,6 +18,7 @@ from processing import (
     Settings,
     load_image,
     run_pipeline,
+    to_png_bytes,
 )
 
 st.set_page_config(
@@ -170,14 +170,26 @@ def flow(steps) -> str:
     return f'<div class="flow">{items}</div>'
 
 
-def png_bytes(img: np.ndarray) -> bytes:
-    """Encode a numpy image (gray or RGB, uint8) as PNG bytes using Pillow."""
-    arr = np.asarray(img)
-    if arr.dtype != np.uint8:
-        arr = np.clip(arr, 0, 255).astype(np.uint8)
-    buf = io.BytesIO()
-    Image.fromarray(arr).save(buf, format="PNG")
-    return buf.getvalue()
+# Version-proof helpers: newer Streamlit replaced use_container_width with width="stretch".
+def show_img(target, image, caption=None):
+    try:
+        return target.image(image, caption=caption, width="stretch")
+    except Exception:
+        return target.image(image, caption=caption, use_container_width=True)
+
+
+def stretch_button(target, label, **kw):
+    try:
+        return target.button(label, width="stretch", **kw)
+    except TypeError:
+        return target.button(label, use_container_width=True, **kw)
+
+
+def stretch_download(target, label, **kw):
+    try:
+        return target.download_button(label, width="stretch", **kw)
+    except TypeError:
+        return target.download_button(label, use_container_width=True, **kw)
 
 
 # --------------------------------------------------------------------------- #
@@ -293,7 +305,7 @@ def sidebar_settings():
         if st.session_state["min_area"] >= st.session_state["max_area"]:
             st.warning("Minimum area must be smaller than maximum area.")
 
-        st.button("↺ Reset settings", on_click=reset_settings, use_container_width=True)
+        stretch_button(st, "↺ Reset settings", on_click=reset_settings)
         st.divider()
         st.caption("Educational demonstration only. Not for diagnosis.")
 
@@ -315,8 +327,8 @@ def page_home():
     )
     st.write("")
     c1, c2, _ = st.columns([1, 1, 2])
-    c1.button("Get Started", type="primary", on_click=go_to, args=("🔬 Analyze",), use_container_width=True)
-    c2.button("Upload Image", on_click=go_to, args=("🔬 Analyze",), use_container_width=True)
+    stretch_button(c1, "Get Started", type="primary", on_click=go_to, args=("🔬 Analyze",))
+    stretch_button(c2, "Upload Image", on_click=go_to, args=("🔬 Analyze",))
 
     st.markdown('<div class="section-title">Project Overview</div>'
                 '<div class="section-sub">A hands-on demonstration of classical digital image processing in microscopy.</div>',
@@ -371,13 +383,13 @@ def page_analyze():
     st.markdown("#### Original image preview")
     p1, p2 = st.columns([3, 1])
     with p1:
-        st.image(rgb, use_container_width=True, caption=uploaded.name)
+        show_img(st, rgb, caption=uploaded.name)
     with p2:
         st.markdown(f'<div class="metric"><div class="lbl">Image dimensions</div>'
                     f'<div class="val">{w} × {h}</div><div class="sub">width × height (pixels)</div></div>',
                     unsafe_allow_html=True)
         st.write("")
-        st.button("🗑 Remove / replace image", on_click=clear_image, use_container_width=True)
+        stretch_button(st, "🗑 Remove / replace image", on_click=clear_image)
 
     s = current_settings()
     if s.min_area >= s.max_area:
@@ -415,9 +427,4 @@ def render_results(r: DetectionResult, name: str):
     m3.markdown(f'<div class="metric"><div class="lbl">Otsu threshold</div><div class="val">{r.otsu_threshold:.0f}</div>'
                 f'<div class="sub">{r.contours_found} contours before filtering</div></div>', unsafe_allow_html=True)
     m4.markdown('<div class="metric"><div class="lbl">Status</div>'
-                '<div class="val status-ok" style="font-size:1.25rem;margin-top:.5rem"><span class="dot"></span>Complete</div>'
-                '<div class="sub">processing finished</div></div>', unsafe_allow_html=True)
-
-    if r.processed_size != r.original_size:
-        st.caption(f"Large image downscaled to {r.processed_size[0]}×{r.processed_size[1]} for processing; "
-                   f"area thre
+                '<div class="val status-ok" style="font-size:1.25rem;margin-top:.5rem"><s
