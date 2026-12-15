@@ -305,9 +305,10 @@ def home_page():
     </div>
     """, unsafe_allow_html=True)
 
-    if st.button("🔬 Get Started", type="primary"):
-        st.session_state.page = "Analyze"
-        st.rerun()
+def go_to_analyze():
+    st.session_state.page = "Analyze"
+
+st.button("Get Started", on_click=go_to_analyze)
 
     st.markdown(
         '<div class="section-title">Project Overview</div>',
