@@ -412,4 +412,57 @@ def render_results(r: DetectionResult, name: str):
     t1, t2, t3 = st.columns(3)
     t1.image(r.original_rgb, caption="1 · Original Blood Smear Image", use_container_width=True)
     t2.image(r.gray, caption="2 · Grayscale Image", use_container_width=True)
-    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=True)
+    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=True)st.markdown("### Image Processing Stages")
+
+    t4, t5 = st.columns(2)
+
+    t4.image(
+        r.binary_clean,
+        caption="4 · Segmented Binary Image",
+        use_container_width=True
+    )
+
+    t5.image(
+        r.annotated_rgb,
+        caption="5 · Final Detection Image",
+        use_container_width=True
+    )
+
+    st.markdown("### Processing Summary")
+
+    st.write(f"Estimated detected objects: {r.count}")
+    st.write(f"Contours detected before filtering: {r.contours_found}")
+    st.write(f"Otsu threshold: {r.otsu_threshold:.2f}")
+
+    st.markdown("### Pipeline Visualization")
+
+    figure_bytes = pipeline_figure(r)
+
+    st.image(
+        figure_bytes,
+        caption="Complete Image Processing Pipeline",
+        use_container_width=True
+    )
+
+    st.download_button(
+        label="Download Detection Image",
+        data=to_png_bytes(r.annotated_rgb),
+        file_name="bloodcell_detection.png",
+        mime="image/png",
+        type="primary"
+    )
+
+    st.download_button(
+        label="Download Pipeline Report",
+        data=figure_bytes,
+        file_name="bloodcell_pipeline.png",
+        mime="image/png"
+    )
+
+    st.success("Image processing completed successfully.")
+
+    st.info(
+        "Detected objects are approximate image-based objects, "
+        "not medically classified blood cells."
+    )
+    
