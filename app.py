@@ -22,79 +22,18 @@ from processing import (
 )
 
 st.set_page_config(
-
-st.markdown("""
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
-
-html, body, [class*="css"], .stApp {
-    font-family: 'Poppins', sans-serif !important;
-}
-
-.stApp {
-    background: #fff1e5;
-    color: #59171b;
-}
-
-section[data-testid="stSidebar"] {
-    background-color: #59171b;
-}
-
-section[data-testid="stSidebar"] * {
-    color: #fed7b8;
-    font-family: 'Poppins', sans-serif !important;
-}
-
-h1, h2, h3 {
-    color: #59171b !important;
-    font-family: 'Poppins', sans-serif !important;
-    font-weight: 700 !important;
-}
-
-.stButton > button {
-    background-color: #59171b;
-    color: #fed7b8;
-    border-radius: 12px;
-    border: 1px solid #59171b;
-    font-family: 'Poppins', sans-serif !important;
-    font-weight: 600;
-}
-
-.stButton > button:hover {
-    background-color: #78343a;
-    color: white;
-}
-
-[data-testid="stMetric"] {
-    background-color: #fed7b8;
-    padding: 18px;
-    border-radius: 14px;
-    border: 1px solid #e8bda2;
-}
-
-[data-testid="stFileUploader"] {
-    background-color: #fed7b8;
-    border-radius: 14px;
-    padding: 12px;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-# -------- END CUSTOM THEME --------
     page_title="BloodCell AI | Intelligent Blood Cell Detection",
     page_icon="🩸",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-NAVY = "#0B2545"
-BLUE = "#13315C"
-CYAN = "#8EE4F5"
-CYAN_SOFT = "#E6F8FC"
-INK = "#1B2A41"
-MUTED = "#5B6B82"
+NAVY = "#59171B"
+BLUE = "#7A2A30"
+CYAN = "#FED7B8"
+CYAN_SOFT = "#FFF1E5"
+INK = "#3A1013"
+MUTED = "#8A5A5C"
 
 DEFAULTS = {
     "min_area": 150,
@@ -111,39 +50,42 @@ DEFAULTS = {
 # --------------------------------------------------------------------------- #
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html, body, [class*="css"] {{ font-family: 'Inter', sans-serif; color: {INK}; }}
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+html, body, [class*="css"] {{ font-family: 'Poppins', sans-serif; color: {INK}; }}
+h1, h2, h3, .hero h1, .section-title {{ font-family: 'Playfair Display', serif !important; }}
 .block-container {{ padding-top: 1.2rem; padding-bottom: 3rem; max-width: 1200px; }}
-#MainMenu, footer {{ visibility: hidden; }}
+footer {{ visibility: hidden; }}
+header[data-testid="stHeader"] {{ background: transparent; }}
+section[data-testid="stSidebar"] * {{ color: {NAVY}; }}
 
 @keyframes fadeUp {{ from {{opacity:0; transform: translateY(12px);}} to {{opacity:1; transform: none;}} }}
-@keyframes pulse {{ 0%,100% {{ box-shadow: 0 0 0 0 rgba(142,228,245,.55);}} 50% {{ box-shadow: 0 0 0 10px rgba(142,228,245,0);}} }}
+@keyframes pulse {{ 0%,100% {{ box-shadow: 0 0 0 0 rgba(254,215,184,.55);}} 50% {{ box-shadow: 0 0 0 10px rgba(254,215,184,0);}} }}
 
 .hero {{
-  background: linear-gradient(135deg, {NAVY} 0%, {BLUE} 60%, #1d4e89 100%);
+  background: linear-gradient(135deg, {NAVY} 0%, {BLUE} 60%, #A04650 100%);
   border-radius: 24px; padding: 3rem 2.2rem; color: #fff; position: relative; overflow: hidden;
   animation: fadeUp .6s ease both;
 }}
 .hero:after {{
   content:""; position:absolute; right:-80px; top:-80px; width:320px; height:320px; border-radius:50%;
-  background: radial-gradient(circle, rgba(142,228,245,.35), rgba(142,228,245,0) 70%);
+  background: radial-gradient(circle, rgba(254,215,184,.35), rgba(254,215,184,0) 70%);
 }}
 .hero .badge {{
-  display:inline-flex; align-items:center; gap:.5rem; background: rgba(142,228,245,.15);
-  border:1px solid rgba(142,228,245,.4); color:{CYAN}; padding:.3rem .8rem; border-radius:999px;
+  display:inline-flex; align-items:center; gap:.5rem; background: rgba(254,215,184,.15);
+  border:1px solid rgba(254,215,184,.4); color:{CYAN}; padding:.3rem .8rem; border-radius:999px;
   font-size:.78rem; font-weight:600; letter-spacing:.06em;
 }}
 .hero h1 {{ font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing:.04em; margin:.9rem 0 .3rem; color:#fff; }}
 .hero h1 span {{ color:{CYAN}; }}
 .hero .tag {{ font-size: clamp(1rem, 2.4vw, 1.3rem); color:{CYAN}; font-weight:600; margin-bottom:1rem; }}
-.hero p {{ max-width: 680px; color:#D5E3F2; line-height:1.65; font-size:1.02rem; position:relative; z-index:1; }}
+.hero p {{ max-width: 680px; color:#F6DCC6; line-height:1.65; font-size:1.02rem; position:relative; z-index:1; }}
 
 .card {{
-  background:#fff; border:1px solid #E3EDF5; border-radius:18px; padding:1.3rem 1.3rem;
-  box-shadow: 0 6px 22px rgba(11,37,69,.06); height:100%;
+  background:#fff; border:1px solid #F0DCCB; border-radius:18px; padding:1.3rem 1.3rem;
+  box-shadow: 0 6px 22px rgba(89,23,27,.06); height:100%;
   transition: transform .25s ease, box-shadow .25s ease; animation: fadeUp .6s ease both;
 }}
-.card:hover {{ transform: translateY(-4px); box-shadow: 0 12px 30px rgba(11,37,69,.12); }}
+.card:hover {{ transform: translateY(-4px); box-shadow: 0 12px 30px rgba(89,23,27,.12); }}
 .card h4 {{ margin:.6rem 0 .35rem; color:{NAVY}; font-size:1.05rem; font-weight:700; }}
 .card p {{ margin:0; color:{MUTED}; font-size:.93rem; line-height:1.55; }}
 .icon {{
@@ -157,7 +99,7 @@ html, body, [class*="css"] {{ font-family: 'Inter', sans-serif; color: {INK}; }}
 
 .flow {{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:stretch; }}
 .step {{
-  flex:1 1 130px; background:#fff; border:1px solid #D6E9F2; border-radius:14px; padding:.9rem .8rem;
+  flex:1 1 130px; background:#fff; border:1px solid #EBCDB5; border-radius:14px; padding:.9rem .8rem;
   text-align:center; position:relative; transition: transform .2s ease, border-color .2s ease;
 }}
 .step:hover {{ transform: translateY(-3px); border-color:{CYAN}; }}
@@ -166,11 +108,11 @@ html, body, [class*="css"] {{ font-family: 'Inter', sans-serif; color: {INK}; }}
   display:inline-flex; align-items:center; justify-content:center; margin-bottom:.4rem;
 }}
 .step .t {{ font-weight:600; font-size:.88rem; color:{NAVY}; }}
-.step:not(:last-child):after {{ content:"→"; position:absolute; right:-.62rem; top:50%; transform:translateY(-50%); color:#6FB7CC; font-weight:700; }}
+.step:not(:last-child):after {{ content:"→"; position:absolute; right:-.62rem; top:50%; transform:translateY(-50%); color:#B8706F; font-weight:700; }}
 @media (max-width: 700px) {{ .step:not(:last-child):after {{ content:"↓"; right:50%; top:auto; bottom:-.95rem; transform:translateX(50%); }} .step {{ flex-basis:100%; }} }}
 
 .chip {{
-  display:inline-block; background:{CYAN_SOFT}; color:{NAVY}; border:1px solid #BFEAF3;
+  display:inline-block; background:{CYAN_SOFT}; color:{NAVY}; border:1px solid #F3C9A6;
   padding:.45rem .9rem; border-radius:999px; font-weight:600; font-size:.9rem; margin:.25rem .25rem .25rem 0;
 }}
 
@@ -179,7 +121,7 @@ html, body, [class*="css"] {{ font-family: 'Inter', sans-serif; color: {INK}; }}
 }}
 .metric .lbl {{ font-size:.78rem; color:{CYAN}; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }}
 .metric .val {{ font-size:2rem; font-weight:800; line-height:1.2; }}
-.metric .sub {{ font-size:.8rem; color:#BCD3E8; }}
+.metric .sub {{ font-size:.8rem; color:#EBC9B0; }}
 .status-ok {{ display:inline-flex; align-items:center; gap:.45rem; }}
 .dot {{ width:10px; height:10px; border-radius:50%; background:#3DDC97; animation:pulse 1.8s infinite; display:inline-block; }}
 
@@ -188,19 +130,19 @@ html, body, [class*="css"] {{ font-family: 'Inter', sans-serif; color: {INK}; }}
   color:#6B5310; font-size:.9rem; line-height:1.55;
 }}
 .footer {{
-  margin-top:3rem; background:{NAVY}; color:#CFE0F1; border-radius:20px; padding:1.8rem 1.6rem; text-align:center;
+  margin-top:3rem; background:{NAVY}; color:#F6DCC6; border-radius:20px; padding:1.8rem 1.6rem; text-align:center;
 }}
 .footer b {{ color:#fff; font-size:1.05rem; }}
 .footer .q {{ color:{CYAN}; font-style:italic; margin:.3rem 0 1rem; }}
-.footer .disc {{ font-size:.82rem; color:#A9C0D8; max-width:760px; margin:0 auto; line-height:1.6; }}
+.footer .disc {{ font-size:.82rem; color:#E3B999; max-width:760px; margin:0 auto; line-height:1.6; }}
 
-section[data-testid="stSidebar"] {{ background:#F4FAFD; border-right:1px solid #DCEBF3; }}
+section[data-testid="stSidebar"] {{ background:#FBE3CF; border-right:1px solid #F0C9A8; }}
 .stButton>button, .stDownloadButton>button {{
   border-radius:12px; font-weight:600; padding:.55rem 1.2rem; border:1px solid {NAVY};
   transition: all .2s ease;
 }}
 .stButton>button[kind="primary"], .stDownloadButton>button[kind="primary"] {{ background:{NAVY}; color:#fff; }}
-.stButton>button:hover, .stDownloadButton>button:hover {{ transform: translateY(-1px); box-shadow:0 6px 16px rgba(11,37,69,.18); }}
+.stButton>button:hover, .stDownloadButton>button:hover {{ transform: translateY(-1px); box-shadow:0 6px 16px rgba(89,23,27,.18); }}
 .stTabs [data-baseweb="tab-list"] {{ gap:.25rem; flex-wrap:wrap; }}
 .stTabs [data-baseweb="tab"] {{ border-radius:10px 10px 0 0; font-weight:600; padding:.55rem 1rem; }}
 </style>
@@ -288,7 +230,7 @@ def pipeline_figure(r: DetectionResult) -> bytes:
 
 def area_histogram(r: DetectionResult):
     fig, ax = plt.subplots(figsize=(6, 3.2))
-    ax.hist(r.areas, bins=min(20, max(5, len(r.areas) // 2)), color="#13315C", edgecolor="white")
+    ax.hist(r.areas, bins=min(20, max(5, len(r.areas) // 2)), color="#7A2A30", edgecolor="white")
     ax.set_xlabel("Object area (pixels)")
     ax.set_ylabel("Number of objects")
     ax.set_title("Detected object area distribution", color=NAVY, fontsize=11, fontweight="bold")
@@ -470,146 +412,4 @@ def render_results(r: DetectionResult, name: str):
     t1, t2, t3 = st.columns(3)
     t1.image(r.original_rgb, caption="1 · Original Blood Smear Image", use_container_width=True)
     t2.image(r.gray, caption="2 · Grayscale Image", use_container_width=True)
-    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=True)
-    t4, t5 = st.columns(2)
-    t4.image(r.binary_clean, caption="4 · Segmented Binary Image (Otsu + opening)", use_container_width=True)
-    t5.image(r.annotated_rgb, caption=f"5 · Final Detection Image — {r.count} objects", use_container_width=True)
-
-    d1, d2, _ = st.columns([1, 1, 1])
-    stem = name.rsplit(".", 1)[0]
-    d1.download_button("⬇ Download detection image (PNG)", to_png_bytes(r.annotated_rgb),
-                       file_name=f"{stem}_bloodcell_ai_detected.png", mime="image/png", type="primary")
-    d2.download_button("⬇ Download pipeline figure (PNG)", pipeline_figure(r),
-                       file_name=f"{stem}_bloodcell_ai_pipeline.png", mime="image/png")
-
-    if r.areas:
-        with st.expander("Object area statistics"):
-            a = np.array(r.areas)
-            s1, s2, s3 = st.columns(3)
-            s1.metric("Mean area (px)", f"{a.mean():.0f}")
-            s2.metric("Smallest (px)", f"{a.min():.0f}")
-            s3.metric("Largest (px)", f"{a.max():.0f}")
-            st.pyplot(area_histogram(r))
-
-    st.markdown('<div class="notice"><b>Important:</b> these are <b>detected image objects</b> (connected regions of similar '
-                'intensity), <b>not</b> medically classified blood cells. Touching or overlapping cells may be counted as one '
-                'object, and debris or stain artefacts may be counted as cells.</div>', unsafe_allow_html=True)
-
-
-def page_about():
-    st.markdown('<div class="section-title" style="margin-top:.5rem">About the Project</div>', unsafe_allow_html=True)
-    st.write(
-        "Microscopic examination of blood smears is a foundational technique in laboratory medicine. Manually "
-        "counting and inspecting cells is slow and subject to observer variability. Digital image processing allows "
-        "microscope images to be enhanced, segmented and quantified in a repeatable way, and it forms the basis of "
-        "modern automated haematology analysers and computer-aided microscopy research."
-    )
-    st.write(
-        "BloodCell AI demonstrates this idea with classical computer-vision methods: it separates cell-like regions from "
-        "the background, removes noise, and measures each region. It is a teaching tool that shows how the first stages "
-        "of a biomedical image-analysis pipeline work."
-    )
-    st.markdown('<div class="section-title">Project Objectives</div>', unsafe_allow_html=True)
-    objs = [
-        "Develop a basic blood image-processing application.",
-        "Apply computer vision techniques.",
-        "Perform image segmentation.",
-        "Detect visible cell-like objects.",
-        "Estimate object count.",
-        "Visualize image-processing results.",
-    ]
-    cols = st.columns(2)
-    for i, o in enumerate(objs):
-        cols[i % 2].markdown(card("shield", f"Objective {i+1}", o), unsafe_allow_html=True)
-        cols[i % 2].write("")
-
-
-def page_method():
-    st.markdown('<div class="section-title" style="margin-top:.5rem">Methodology</div>'
-                '<div class="section-sub">The processing workflow applied to every uploaded image.</div>',
-                unsafe_allow_html=True)
-    steps = ["Input Blood Smear Image", "Preprocessing", "Grayscale Conversion", "Noise Reduction",
-             "Image Segmentation", "Contour Detection", "Object Counting", "Final Output"]
-    st.markdown('<div class="flow">' + "".join(
-        f'<div class="step"><div class="n">{i+1}</div><div class="t">{t}</div></div>' for i, t in enumerate(steps)
-    ) + '</div>', unsafe_allow_html=True)
-
-    st.markdown('<div class="section-title">Techniques Implemented (OpenCV)</div>', unsafe_allow_html=True)
-    rows = [
-        ("RGB → Grayscale", "cv2.cvtColor", "Reduces the colour image to one intensity channel."),
-        ("Gaussian Blur", "cv2.GaussianBlur", "Suppresses high-frequency noise before thresholding."),
-        ("Otsu Thresholding", "cv2.threshold + THRESH_OTSU", "Automatically picks the threshold that best separates foreground and background."),
-        ("Morphological Opening", "cv2.morphologyEx (MORPH_OPEN)", "Erosion then dilation removes small specks while preserving cell shape."),
-        ("Contour Detection", "cv2.findContours", "Finds the outline of each connected region."),
-        ("Area Filtering", "cv2.contourArea", "Keeps only regions within the chosen minimum/maximum area."),
-        ("Bounding Boxes", "cv2.boundingRect + rectangle", "Draws green boxes around accepted objects; their number is the estimated count."),
-    ]
-    st.table({"Technique": [r[0] for r in rows], "OpenCV function": [r[1] for r in rows], "Purpose": [r[2] for r in rows]})
-
-
-def page_tech():
-    st.markdown('<div class="section-title" style="margin-top:.5rem">Technology Stack</div>', unsafe_allow_html=True)
-    stack = [
-        ("Python", "Primary programming language.", "cpu"),
-        ("OpenCV", "Image processing and contour analysis.", "scope"),
-        ("NumPy", "Numerical array operations.", "layers"),
-        ("Streamlit", "Web application interface and deployment.", "pulse"),
-        ("Matplotlib", "Figure and histogram visualization.", "chart"),
-        ("Pillow", "Image loading, validation and EXIF handling.", "drop"),
-    ]
-    cols = st.columns(3)
-    for i, (n, d, ic) in enumerate(stack):
-        cols[i % 3].markdown(card(ic, n, d), unsafe_allow_html=True)
-        cols[i % 3].write("")
-
-    st.markdown('<div class="section-title">Future Scope</div>', unsafe_allow_html=True)
-    fut = [
-        "Red blood cell classification.",
-        "White blood cell classification.",
-        "Platelet identification.",
-        "Machine learning-based cell classification.",
-        "Improved overlapping cell detection.",
-        "More advanced microscopic image analysis.",
-    ]
-    cols = st.columns(3)
-    for i, f in enumerate(fut):
-        cols[i % 3].markdown(card("pulse", f"Phase {i+1}", f), unsafe_allow_html=True)
-        cols[i % 3].write("")
-
-
-def footer():
-    st.markdown(
-        """
-<div class="footer">
-<b>BloodCell AI | Biomedical Engineering Project</b>
-<div class="q">"An Educational Digital Image Processing Application."</div>
-<div class="disc">This application is developed for educational and research demonstration purposes only. Detected object counts are approximate and are not clinically validated. This system must not be used for medical diagnosis or treatment decisions.</div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-
-# --------------------------------------------------------------------------- #
-# Main
-# --------------------------------------------------------------------------- #
-def main():
-    init_state()
-    st.markdown(CSS, unsafe_allow_html=True)
-    sidebar()
-    page = st.radio("Navigation", PAGES, key="page", horizontal=True, label_visibility="collapsed")
-    st.divider()
-    if page == PAGES[0]:
-        page_home()
-    elif page == PAGES[1]:
-        page_analyze()
-    elif page == PAGES[2]:
-        page_about()
-    elif page == PAGES[3]:
-        page_method()
-    else:
-        page_tech()
-    footer()
-
-
-main()
+    t3.image(r.blurred, caption="3 · Noise-Reduced Image (Gaussian blur)", use_container_width=
