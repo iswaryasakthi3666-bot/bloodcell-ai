@@ -23,8 +23,6 @@ from processing import (
 
 st.set_page_config(
 
-    # -------- BLOODCELL AI CUSTOM THEME --------
-
 st.markdown("""
 <style>
 
