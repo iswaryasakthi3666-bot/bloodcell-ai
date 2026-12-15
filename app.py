@@ -22,6 +22,69 @@ from processing import (
 )
 
 st.set_page_config(
+
+    # -------- BLOODCELL AI CUSTOM THEME --------
+
+st.markdown("""
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"], .stApp {
+    font-family: 'Poppins', sans-serif !important;
+}
+
+.stApp {
+    background: #fff1e5;
+    color: #59171b;
+}
+
+section[data-testid="stSidebar"] {
+    background-color: #59171b;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #fed7b8;
+    font-family: 'Poppins', sans-serif !important;
+}
+
+h1, h2, h3 {
+    color: #59171b !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-weight: 700 !important;
+}
+
+.stButton > button {
+    background-color: #59171b;
+    color: #fed7b8;
+    border-radius: 12px;
+    border: 1px solid #59171b;
+    font-family: 'Poppins', sans-serif !important;
+    font-weight: 600;
+}
+
+.stButton > button:hover {
+    background-color: #78343a;
+    color: white;
+}
+
+[data-testid="stMetric"] {
+    background-color: #fed7b8;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid #e8bda2;
+}
+
+[data-testid="stFileUploader"] {
+    background-color: #fed7b8;
+    border-radius: 14px;
+    padding: 12px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# -------- END CUSTOM THEME --------
     page_title="BloodCell AI | Intelligent Blood Cell Detection",
     page_icon="🩸",
     layout="wide",
