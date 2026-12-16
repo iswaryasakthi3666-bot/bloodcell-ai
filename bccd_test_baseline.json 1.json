@@ -1,0 +1,706 @@
+{
+  "summary": {
+    "RBC": {
+      "true_total": 805,
+      "pred_total": 1080,
+      "matched": 280,
+      "mean_abs_count_error_per_image": 5.792,
+      "pooled_count_ratio": 1.342,
+      "precision": 0.259,
+      "recall": 0.348,
+      "f1": 0.297
+    },
+    "WBC": {
+      "true_total": 71,
+      "pred_total": 0,
+      "matched": 0,
+      "mean_abs_count_error_per_image": 0.986,
+      "pooled_count_ratio": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Platelet": {
+      "true_total": 69,
+      "pred_total": 0,
+      "matched": 0,
+      "mean_abs_count_error_per_image": 0.958,
+      "pooled_count_ratio": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "images": 72,
+    "rbc_images_within_10pct": 0.072,
+    "rbc_median_pct_error": 45.5
+  },
+  "per_image": [
+    {
+      "image": "BloodImage_00007",
+      "RBC_pred": 9,
+      "RBC_true": 17,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00011",
+      "RBC_pred": 17,
+      "RBC_true": 17,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00015",
+      "RBC_pred": 11,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00016",
+      "RBC_pred": 13,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00018",
+      "RBC_pred": 9,
+      "RBC_true": 21,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00019",
+      "RBC_pred": 14,
+      "RBC_true": 16,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00021",
+      "RBC_pred": 13,
+      "RBC_true": 16,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00031",
+      "RBC_pred": 10,
+      "RBC_true": 18,
+      "WBC_pred": 0,
+      "WBC_true": 2,
+      "Platelet_pred": 0,
+      "Platelet_true": 4
+    },
+    {
+      "image": "BloodImage_00033",
+      "RBC_pred": 16,
+      "RBC_true": 18,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00041",
+      "RBC_pred": 16,
+      "RBC_true": 17,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00057",
+      "RBC_pred": 9,
+      "RBC_true": 8,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00058",
+      "RBC_pred": 6,
+      "RBC_true": 8,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00062",
+      "RBC_pred": 7,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00063",
+      "RBC_pred": 7,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00065",
+      "RBC_pred": 7,
+      "RBC_true": 5,
+      "WBC_pred": 0,
+      "WBC_true": 2,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00067",
+      "RBC_pred": 6,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00068",
+      "RBC_pred": 15,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 4
+    },
+    {
+      "image": "BloodImage_00074",
+      "RBC_pred": 12,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00075",
+      "RBC_pred": 10,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00077",
+      "RBC_pred": 7,
+      "RBC_true": 8,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00088",
+      "RBC_pred": 7,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00093",
+      "RBC_pred": 7,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00098",
+      "RBC_pred": 19,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00103",
+      "RBC_pred": 14,
+      "RBC_true": 16,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00132",
+      "RBC_pred": 17,
+      "RBC_true": 7,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00135",
+      "RBC_pred": 17,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 0,
+      "Platelet_pred": 0,
+      "Platelet_true": 4
+    },
+    {
+      "image": "BloodImage_00136",
+      "RBC_pred": 11,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00137",
+      "RBC_pred": 8,
+      "RBC_true": 5,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00149",
+      "RBC_pred": 10,
+      "RBC_true": 8,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00157",
+      "RBC_pred": 5,
+      "RBC_true": 3,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00161",
+      "RBC_pred": 11,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00167",
+      "RBC_pred": 16,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00169",
+      "RBC_pred": 21,
+      "RBC_true": 16,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00171",
+      "RBC_pred": 18,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 0,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00172",
+      "RBC_pred": 25,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00178",
+      "RBC_pred": 14,
+      "RBC_true": 12,
+      "WBC_pred": 0,
+      "WBC_true": 0,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00180",
+      "RBC_pred": 22,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00184",
+      "RBC_pred": 17,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00205",
+      "RBC_pred": 11,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00208",
+      "RBC_pred": 16,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00220",
+      "RBC_pred": 15,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00225",
+      "RBC_pred": 15,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00226",
+      "RBC_pred": 18,
+      "RBC_true": 15,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00227",
+      "RBC_pred": 7,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00229",
+      "RBC_pred": 19,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00233",
+      "RBC_pred": 16,
+      "RBC_true": 6,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00234",
+      "RBC_pred": 16,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00249",
+      "RBC_pred": 22,
+      "RBC_true": 0,
+      "WBC_pred": 0,
+      "WBC_true": 2,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00253",
+      "RBC_pred": 17,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00271",
+      "RBC_pred": 16,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00282",
+      "RBC_pred": 21,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00284",
+      "RBC_pred": 23,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00287",
+      "RBC_pred": 15,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00290",
+      "RBC_pred": 18,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00293",
+      "RBC_pred": 16,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00296",
+      "RBC_pred": 18,
+      "RBC_true": 12,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 3
+    },
+    {
+      "image": "BloodImage_00303",
+      "RBC_pred": 11,
+      "RBC_true": 0,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00319",
+      "RBC_pred": 15,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00320",
+      "RBC_pred": 20,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00323",
+      "RBC_pred": 12,
+      "RBC_true": 5,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00327",
+      "RBC_pred": 20,
+      "RBC_true": 0,
+      "WBC_pred": 0,
+      "WBC_true": 0,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00333",
+      "RBC_pred": 29,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00341",
+      "RBC_pred": 16,
+      "RBC_true": 9,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00346",
+      "RBC_pred": 20,
+      "RBC_true": 13,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00360",
+      "RBC_pred": 18,
+      "RBC_true": 11,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00365",
+      "RBC_pred": 23,
+      "RBC_true": 12,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 3
+    },
+    {
+      "image": "BloodImage_00366",
+      "RBC_pred": 21,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 1
+    },
+    {
+      "image": "BloodImage_00375",
+      "RBC_pred": 17,
+      "RBC_true": 12,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 2
+    },
+    {
+      "image": "BloodImage_00385",
+      "RBC_pred": 23,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 3
+    },
+    {
+      "image": "BloodImage_00390",
+      "RBC_pred": 23,
+      "RBC_true": 10,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00391",
+      "RBC_pred": 16,
+      "RBC_true": 14,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 0
+    },
+    {
+      "image": "BloodImage_00407",
+      "RBC_pred": 24,
+      "RBC_true": 15,
+      "WBC_pred": 0,
+      "WBC_true": 1,
+      "Platelet_pred": 0,
+      "Platelet_true": 3
+    }
+  ],
+  "settings": {
+    "min_area": 150,
+    "max_area": 20000,
+    "blur_kernel": 5,
+    "morph_kernel": 3,
+    "morph_iterations": 2,
+    "auto_polarity": true,
+    "box_thickness": 2,
+    "split_touching": false,
+    "split_sensitivity": 0.6,
+    "merge_ratio": 0.65,
+    "classify": false,
+    "platelet_min_area": 40,
+    "purple_rb": -5.0,
+    "platelet_ratio": 0.35,
+    "debris_ratio": 0.2,
+    "platelet_floor_ratio": 0.08
+  },
+  "split": "test"
+}
